@@ -1,8 +1,8 @@
 
 import { Route, Routes } from 'react-router-dom'
 import Login from './pages/Login'
-import Register from './pages/register'
-import Home from './pages/home'
+import Register from './pages/Register'
+import Home from './pages/Home'
 import Protectedroute from './route/Protectedroute'
 
 
@@ -12,8 +12,9 @@ const App = () => {
  
 
   return (
-    <div className='bg-zinc-800 h-screen'>
+    <div className='min-h-screen bg-zinc-800'>
       <Routes>
+        <Route path='/' element={<Login />} />
 
         <Route path='/login' element={<Login />} />
 

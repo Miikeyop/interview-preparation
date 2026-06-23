@@ -8,21 +8,35 @@ const generatereport=require("../services/ai.service")
 
 async function reportcontroller(req,res){
 
-    const resumecontent= await (new pdfparse.PDFParse(Uint8Array.from(req.file.buffer))).getText()
-    const{selfDescription,jobDescription} =req.body
+    let resumeText = ""
+
+    if (req.file) {
+        const resumecontent= await (new pdfparse.PDFParse(Uint8Array.from(req.file.buffer))).getText()
+        resumeText = resumecontent.text
+    }
+
+    const{selfDescription = "",jobDescription = "",targetRole = ""} =req.body
+
+    if (!resumeText && !selfDescription && !jobDescription && !targetRole) {
+        return res.status(400).json({
+            message:"provide at least target role, job description, about you, or resume"
+        })
+    }
     
 
     const report=await  generatereport({
-        resume: resumecontent.text,
+        resume: resumeText,
         selfDescription,
-        jobDescription
+        jobDescription,
+        targetRole
     })
 
     const interviewreport=await interviewreportmodel.create({
         user:req.user.id,
-        resume:resumecontent.text,
+        resume:resumeText,
         selfDescription,
         jobDescription,
+        targetRole,
         ...report
     })
 

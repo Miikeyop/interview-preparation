@@ -74,8 +74,10 @@ const preperationPlanSchema=new mongoose.Schema({
 })
 const interviewreportschema=new mongoose.Schema({
     jobDescription:{
-        type:String,
-        required:[true,"required to move ahead!"]
+        type:String
+    },
+    targetRole:{
+        type:String
     },
     resume:{
         type:String

@@ -9,6 +9,11 @@ const authmiddleware=require("../middleware/auth.middleware")
 
 const jwt=require("jsonwebtoken")
 
+const tokenCookieOptions = {
+  httpOnly: true,
+  secure: process.env.NODE_ENV === "production",
+  sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+};
 
 async function registeruser(req,res){
 
@@ -46,7 +51,7 @@ async function registeruser(req,res){
         process.env.JWT_SECRET,
         {expiresIn:"1d"}
     )  
-    res.cookie("token",token)
+    res.cookie("token",token,{ ...tokenCookieOptions, maxAge: 24 * 60 * 60 * 1000 })
 
     res.status(201).json({
         message:"user registerd successfully",
@@ -81,7 +86,7 @@ async function loginuser(req, res) {
     process.env.JWT_SECRET,
     { expiresIn: "1d" }
   );
-  res.cookie("token", token);
+  res.cookie("token", token, { ...tokenCookieOptions, maxAge: 24 * 60 * 60 * 1000 });
 
   res.status(200).json({
     message: "user login successfully",
@@ -104,7 +109,7 @@ async function logoutuser(req,res){
         token
     })
 }
-    res.clearCookie("token")
+    res.clearCookie("token", tokenCookieOptions)
 
     res.status(200).json({
         message:"successfully token blacklist"

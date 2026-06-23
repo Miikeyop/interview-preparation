@@ -1,13 +1,17 @@
 import axios from "axios";
 
+const api = axios.create({
+    baseURL: import.meta.env.VITE_API_URL || "http://localhost:3000",
+    withCredentials: true,
+});
 
 export async function register({username,email,password}){
     try{
-    const response=await axios.post("http://localhost:3000/api/auth/register",{
+    const response=await api.post("/api/auth/register",{
         username,
         email,
         password
-    },{ withCredentials: true })
+    })
     return response.data
 }catch(error){
     throw error.response?.data||error
@@ -16,11 +20,11 @@ export async function register({username,email,password}){
 
 export async function login({email,password}){
     try{
-        const respose =await axios.post("http://localhost:3000/api/auth/login",{
+        const response =await api.post("/api/auth/login",{
             email,
             password
-        },{ withCredentials: true })
-        return respose.data
+        })
+        return response.data
 
     }catch(error){
          throw error.response?.data||error
@@ -30,9 +34,7 @@ export async function login({email,password}){
 
 export async  function getdetails(){
 
-    try{const response=await axios.get("http://localhost:3000/api/auth/get-me",
-        { withCredentials: true }
-    )
+    try{const response=await api.get("/api/auth/get-me")
 
         return response.data
     }catch(error){
@@ -40,4 +42,28 @@ export async  function getdetails(){
     }
     
 
+}
+
+export async function logout(){
+    try{
+        const response=await api.post("/api/auth/logout")
+        return response.data
+    }catch(error){
+        throw error.response?.data||error
+    }
+}
+
+export async function generateInterviewReport({resume,selfDescription,jobDescription,targetRole}){
+    try{
+        const formData = new FormData()
+        if (resume) formData.append("resume", resume)
+        if (selfDescription) formData.append("selfDescription", selfDescription)
+        if (jobDescription) formData.append("jobDescription", jobDescription)
+        if (targetRole) formData.append("targetRole", targetRole)
+
+        const response=await api.post("/api/interview/report", formData)
+        return response.data
+    }catch(error){
+        throw error.response?.data||error
+    }
 }
